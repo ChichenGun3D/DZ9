@@ -17,7 +17,7 @@ namespace Lab10
             {
                 chars[i] = (char)(chars[i] + 1);
             }
-            return new string(chars);
+            return new string(chars); 
         }
 
         public string Decode(string input)
