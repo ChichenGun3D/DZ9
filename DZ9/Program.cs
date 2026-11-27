@@ -1,79 +1,139 @@
 ﻿using System;
+using System.Collections.Generic;
 
-namespace Lab10
+namespace BigRaceApp
 {
-    public interface ICipher
+    public abstract class Game
     {
-        string Encode(string input);
-        string Decode(string input);
+        public abstract string Name { get; }
+        public abstract void Play();
     }
 
-    public class ACipher : ICipher
+    public class Beach : Game
     {
-        public string Encode(string input)
+        public override string Name => "Пляж";
+        public override void Play() => Console.WriteLine("  Игра 'Пляж': бегаем по песку и строим замки.");
+    }
+
+    public class TugOfWar : Game
+    {
+        public override string Name => "Мышеловка";
+        public override void Play() => Console.WriteLine("  Игра 'Мышеловка': тянем канат.");
+    }
+
+    public class Sea : Game
+    {
+        public override string Name => "Море";
+        public override void Play() => Console.WriteLine("  Игра 'Море': плаваем на скорость.");
+    }
+
+    public class Fishing : Game
+    {
+        public override string Name => "Рыбалка";
+        public override void Play() => Console.WriteLine("  Игра 'Рыбалка': ловим рыбу удочкой.");
+    }
+
+    public class Postmen : Game
+    {
+        public override string Name => "Почтальоны";
+        public override void Play() => Console.WriteLine("  Игра 'Почтальоны': разносим письма по адресам.");
+    }
+
+    public class Hill : Game
+    {
+        public override string Name => "Горка";
+        public override void Play() => Console.WriteLine("  Игра 'Горка': катаемся с горы на санках.");
+    }
+
+    public class MyCustomGame : Game
+    {
+        public override string Name => "Своя игра";
+        public override void Play() => Console.WriteLine("  Игра 'Своя игра': прыгаем через скакалку.");
+    }
+
+    public class Team
+    {
+        public string Country { get; }
+        public List<Game> Games { get; }
+
+        public Team(string country, List<Game> games)
         {
-            char[] chars = input.ToCharArray();
-            for (int i = 0; i < chars.Length; i++)
-            {
-                chars[i] = (char)(chars[i] + 1);
-            }
-            return new string(chars); 
+            Country = country;
+            Games = games;
         }
 
-        public string Decode(string input)
+        public void ShowInfo()
         {
-            char[] chars = input.ToCharArray();
-            for (int i = 0; i < chars.Length; i++)
+            Console.WriteLine($"Команда: {Country} (игроков: 15)");
+            Console.WriteLine("  Испытания:");
+            for (int i = 0; i < Games.Count; i++)
             {
-                chars[i] = (char)(chars[i] - 1);
+                Console.WriteLine($"   {i + 1}. {Games[i].Name}");
             }
-            return new string(chars);
+            Console.WriteLine();
         }
     }
 
-    public class BCipher : ICipher
+
+    public class BigRace
     {
-        public string Encode(string input)
+        protected List<Team> teams = new List<Team>();
+        protected List<Game> games = new List<Game>();
+
+        public void AddGame(Game game)
         {
-            char[] chars = input.ToCharArray();
-            for (int i = 0; i < chars.Length; i++)
+            games.Add(game);
+        }
+
+        public void AddTeam(string country)
+        {
+            teams.Add(new Team(country, new List<Game>(games)));
+        }
+
+        public void StartRace()
+        {
+            Console.WriteLine("=== БОЛЬШИЕ ГОНКИ НАЧИНАЮТСЯ! ===\n");
+
+            foreach (var team in teams)
             {
-                if (char.IsLetter(chars[i]))
+                Console.WriteLine($"--- Команда {team.Country} на старте ---");
+                for (int i = 0; i < team.Games.Count; i++)
                 {
-                    char baseChar = char.IsUpper(chars[i]) ? 'A' : 'a';
-                    chars[i] = (char)(baseChar + ('Z' - char.ToUpper(chars[i])));
+                    Console.WriteLine($"Этап {i + 1} из {team.Games.Count}:");
+                    team.Games[i].Play();
                 }
+                Console.WriteLine();
             }
-            return new string(chars);
-        }
 
-        public string Decode(string input)
-        {
-            return Encode(input);
+            Console.WriteLine("=== ГОНКА ЗАВЕРШЕНА! ===");
+            Console.WriteLine("\nИтоговый список команд и их игр:");
+            foreach (var team in teams)
+            {
+                team.ShowInfo();
+            }
         }
     }
 
-    class Program
+    public class Program
     {
-        static void Main(string[] args)
+        public static void Main()
         {
-            Console.WriteLine("--- Упражнение 10.1 ---");
+            BigRace race = new BigRace();
 
-            ICipher aCipher = new ACipher();
-            ICipher bCipher = new BCipher();
+            race.AddGame(new Beach());
+            race.AddGame(new TugOfWar());
+            race.AddGame(new Sea());
+            race.AddGame(new Fishing());
+            race.AddGame(new Postmen());
+            race.AddGame(new Hill());
+            race.AddGame(new MyCustomGame());
 
-            Console.WriteLine("Введите что-нибудь");
-            string testString = Console.ReadLine();
+            race.AddTeam("Россия");
+            race.AddTeam("Франция");
+            race.AddTeam("Китай");
+            race.AddTeam("Казахстан");
 
-            Console.WriteLine($"Оригинал: {testString}");
-
-            string encodedA = aCipher.Encode(testString);
-            Console.WriteLine($"ACipher Encode: {encodedA}");
-            Console.WriteLine($"ACipher Decode: {aCipher.Decode(encodedA)}");
-
-            string encodedB = bCipher.Encode(testString);
-            Console.WriteLine($"BCipher Encode: {encodedB}");
-            Console.WriteLine($"BCipher Decode: {bCipher.Decode(encodedB)}");
+            race.StartRace();
         }
     }
 }
