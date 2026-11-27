@@ -1,55 +1,82 @@
 ﻿using System;
 
-namespace Lab10
+namespace DZ9
 {
-    public interface ICipher
+    public interface IMovable
     {
-        string Encode(string input);
-        string Decode(string input);
+        void MoveHorizontal(int delta);
+        void MoveVertical(int delta);
+        void ChangeColor(string newColor);
     }
 
-    public class ACipher : ICipher
+    public abstract class Figure : IMovable
     {
-        public string Encode(string input)
+        public string Color { get; set; }
+        public bool IsVisible { get; set; }
+
+        protected Figure(string color, bool isVisible)
         {
-            char[] chars = input.ToCharArray();
-            for (int i = 0; i < chars.Length; i++)
-            {
-                chars[i] = (char)(chars[i] + 1);
-            }
-            return new string(chars); 
+            Color = color;
+            IsVisible = isVisible;
         }
 
-        public string Decode(string input)
+        public virtual void MoveHorizontal(int delta)
         {
-            char[] chars = input.ToCharArray();
-            for (int i = 0; i < chars.Length; i++)
-            {
-                chars[i] = (char)(chars[i] - 1);
-            }
-            return new string(chars);
+            Console.WriteLine($"{GetType().Name} сдвинута по горизонтали на {delta}");
+        }
+
+        public virtual void MoveVertical(int delta)
+        {
+            Console.WriteLine($"{GetType().Name} сдвинута по вертикали на {delta}");
+        }
+
+        public virtual void ChangeColor(string newColor)
+        {
+            Color = newColor;
+            Console.WriteLine($"Цвет изменен на {Color}");
+        }
+
+        public void ShowState()
+        {
+            string visibility = IsVisible ? "видимая" : "невидимая";
+            Console.WriteLine($"Фигура: {GetType().Name}, Цвет: {Color}, Состояние: {visibility}");
         }
     }
 
-    public class BCipher : ICipher
+    public class Point : Figure
     {
-        public string Encode(string input)
+        public Point(string color, bool isVisible) : base(color, isVisible) { }
+    }
+
+    public class Circle : Point
+    {
+        public double Radius { get; set; }
+
+        public Circle(string color, bool isVisible, double radius) : base(color, isVisible)
         {
-            char[] chars = input.ToCharArray();
-            for (int i = 0; i < chars.Length; i++)
-            {
-                if (char.IsLetter(chars[i]))
-                {
-                    char baseChar = char.IsUpper(chars[i]) ? 'A' : 'a';
-                    chars[i] = (char)(baseChar + ('Z' - char.ToUpper(chars[i])));
-                }
-            }
-            return new string(chars);
+            Radius = radius;
         }
 
-        public string Decode(string input)
+        public double GetArea()
         {
-            return Encode(input);
+            return Math.PI * Radius * Radius;
+        }
+    }
+
+    public class Rectangle : Point
+    {
+        public double Width { get; set; }
+        public double Height { get; set; }
+
+        public Rectangle(string color, bool isVisible, double width, double height) : base(color, isVisible)
+        {
+            Width = width;
+            Height = height;
+        }
+
+        public double GetArea()
+        {
+            return Width * Height;
         }
     }
 
@@ -57,23 +84,24 @@ namespace Lab10
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("--- Упражнение 10.1 ---");
+            Console.WriteLine("\n--- Домашнее задание 10.1 ---");
 
-            ICipher aCipher = new ACipher();
-            ICipher bCipher = new BCipher();
+            Circle circle = new Circle("Красный", true, 5.0);
+            Rectangle rect = new Rectangle("Синий", false, 4.0, 6.0);
 
-            Console.WriteLine("Введите что-нибудь");
-            string testString = Console.ReadLine();
+            circle.ShowState();
+            Console.WriteLine($"Площадь круга: {circle.GetArea():F2}");
+            circle.MoveHorizontal(10);
+            circle.ChangeColor("Зеленый");
+            circle.ShowState();
 
-            Console.WriteLine($"Оригинал: {testString}");
+            Console.WriteLine();
 
-            string encodedA = aCipher.Encode(testString);
-            Console.WriteLine($"ACipher Encode: {encodedA}");
-            Console.WriteLine($"ACipher Decode: {aCipher.Decode(encodedA)}");
-
-            string encodedB = bCipher.Encode(testString);
-            Console.WriteLine($"BCipher Encode: {encodedB}");
-            Console.WriteLine($"BCipher Decode: {bCipher.Decode(encodedB)}");
+            rect.ShowState();
+            Console.WriteLine($"Площадь прямоугольника: {rect.GetArea()}");
+            rect.MoveVertical(5);
+            rect.ChangeColor("Желтый");
+            rect.ShowState();
         }
     }
 }
