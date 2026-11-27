@@ -62,7 +62,9 @@ namespace Lab10
             ICipher aCipher = new ACipher();
             ICipher bCipher = new BCipher();
 
-            string testString = "Hello, World!";
+            Console.WriteLine("Введите что-нибудь");
+            string testString = Console.ReadLine();
+
             Console.WriteLine($"Оригинал: {testString}");
 
             string encodedA = aCipher.Encode(testString);
